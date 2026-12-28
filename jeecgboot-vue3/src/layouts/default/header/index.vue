@@ -23,6 +23,12 @@
 
     <!-- action  -->
     <div :class="`${prefixCls}-action`">
+      <!-- 武当山票务：后台任意页面一键返回游客预约前台（/wds/booking 走独立路由，不经过后台 Layout，不显示侧边栏） -->
+      <button type="button" class="wds-front-entry-btn" title="返回游客预约前台（/wds/booking）" @click="goWdsFront">
+        <HomeOutlined />
+        <span class="wds-front-entry-text">返回游客预约前台</span>
+      </button>
+
       <AppSearch :class="`${prefixCls}-action__item `" v-if="getShowSearch" />
 
       <ErrorAction v-if="getUseErrorHandle" :class="`${prefixCls}-action__item error-action`" />
@@ -46,8 +52,11 @@
 </template>
 <script lang="ts">
   import { defineComponent, unref, computed, ref, onMounted, toRaw } from 'vue';
+  import { useRouter } from 'vue-router';
+  import { HomeOutlined } from '@ant-design/icons-vue';
   import { useGlobSetting } from '/@/hooks/setting';
   import { propTypes } from '/@/utils/propTypes';
+  import { FRONT_BOOKING_PATH } from '/@/views/wds/shared/frontNav';
 
   import { Layout } from 'ant-design-vue';
   import { AppLogo } from '/@/components/Application';
@@ -103,7 +112,14 @@
     },
     setup(props) {
       const { prefixCls } = useDesign('layout-header');
+      const router = useRouter();
       const userStore = useUserStore();
+
+      /** 返回游客预约前台：用 router.push，自动适配 history / hash 路由前缀 */
+      function goWdsFront() {
+        router.push(FRONT_BOOKING_PATH);
+      }
+
       const { getShowTopMenu, getShowHeaderTrigger, getSplit, getIsMixMode, getMenuWidth, getIsMixSidebar } = useMenuSetting();
       const { getUseErrorHandle, getShowSettingButton, getSettingButtonPosition } = useRootSetting();
       const { title } = useGlobSetting();
@@ -214,6 +230,7 @@
         getUseLockPage,
         loginSelectOk,
         loginSelectRef,
+        goWdsFront,
         title,
         t
       };

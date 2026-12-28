@@ -13,20 +13,32 @@
         <router-link to="/wds/booking" :class="{ 'is-active': active === 'tickets' || active === 'booking' }">门票预订</router-link>
         <router-link to="/wds/verify" :class="{ 'is-active': active === 'verify' }">核销</router-link>
         <router-link to="/wds/order">订单</router-link>
-        <router-link to="/login">后台</router-link>
       </nav>
+      <!-- 游客页顶部：进入后台管理（独立前台布局，不显示后台侧边栏；已登录进后台首页，未登录进登录页） -->
+      <button type="button" class="wds-front-admin-btn" title="进入后台管理（景点 / 票种 / 库存 / 订单 / 核销记录）" @click="onAdmin">
+        <SettingOutlined />
+        <span>进入后台管理</span>
+      </button>
     </div>
   </header>
 </template>
 
 <script setup lang="ts">
-  import { EnvironmentOutlined } from '@ant-design/icons-vue';
+  import { EnvironmentOutlined, SettingOutlined } from '@ant-design/icons-vue';
+  import { useRouter } from 'vue-router';
+  import { goAdmin } from './frontNav';
 
   defineOptions({ name: 'WdsFrontHeader' });
 
   defineProps<{
     active?: 'home' | 'tickets' | 'booking' | 'verify';
   }>();
+
+  const router = useRouter();
+
+  function onAdmin() {
+    goAdmin(router);
+  }
 </script>
 
 <style scoped>
@@ -100,6 +112,7 @@
     align-items: center;
     justify-content: flex-end;
     gap: 6px;
+    margin-left: auto;
   }
 
   .wds-front-nav a {
@@ -123,6 +136,36 @@
     background: #ffe7b0;
   }
 
+  /* 顶部“进入后台管理”主按钮：与导航文字拉开层级，一眼可见 */
+  .wds-front-admin-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 15px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #6b1818;
+    white-space: nowrap;
+    cursor: pointer;
+    background: linear-gradient(135deg, #ffe7b0, #e5b95a);
+    border: 1px solid rgba(255, 231, 176, 0.9);
+    border-radius: 9px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    transition: all 0.2s;
+  }
+
+  .wds-front-admin-btn:hover {
+    color: #5a1414;
+    background: linear-gradient(135deg, #fff2cc, #f0c96a);
+    transform: translateY(-1px);
+  }
+
+  .wds-front-admin-btn:active {
+    transform: translateY(0);
+  }
+
   @media (max-width: 720px) {
     .wds-front-header-inner {
       flex-direction: column;
@@ -137,13 +180,18 @@
 
     .wds-front-nav {
       justify-content: flex-start;
-      overflow-x: auto;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
+      margin-left: 0;
       padding-bottom: 2px;
     }
 
     .wds-front-nav a {
       padding: 6px 10px;
+    }
+
+    .wds-front-admin-btn {
+      align-self: flex-start;
+      padding: 7px 12px;
     }
   }
 </style>

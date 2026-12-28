@@ -490,6 +490,19 @@
     </div>
     </template>
 
+    <!-- 游客预约填写页底部：进入后台管理（票务目录页的入口在目录组件 footer 内；都走独立前台布局，不出现后台侧边栏） -->
+    <footer v-if="!catalogMode" class="wds-booking-foot is-flow">
+      <div class="wds-booking-foot-inner">
+        <span class="wds-booking-foot-text">
+          <SafetyCertificateOutlined /> 游客预约前台 · 实名制分时预约，本页面不显示后台菜单
+        </span>
+        <button type="button" class="wds-booking-admin-btn" @click="handleAdmin">
+          <SettingOutlined />
+          <span>进入后台管理</span>
+        </button>
+      </div>
+    </footer>
+
     <!-- 提交前确认订单弹层 -->
     <a-modal
       v-model:open="confirmOpen"
@@ -625,10 +638,12 @@
     PlusOutlined,
     ReloadOutlined,
     SafetyCertificateOutlined,
+    SettingOutlined,
     ThunderboltOutlined,
     UserOutlined,
   } from '@ant-design/icons-vue';
   import FrontHeader from '../shared/FrontHeader.vue';
+  import { goAdmin } from '../shared/frontNav';
   import WdsMountainBackdrop from './WdsMountainBackdrop.vue';
   import WdsTicketCatalog from './WdsTicketCatalog.vue';
   import WdsCranePet from './WdsCranePet.vue';
@@ -994,6 +1009,11 @@
 
   function goTickets() {
     router.push('/wds/booking');
+  }
+
+  /** 底部「进入后台管理」：已登录进后台票务首页，未登录进登录页 */
+  function handleAdmin() {
+    goAdmin(router);
   }
 
   /** 点击套餐卡片「立即预订」：带入套餐进入单列预约填写 */
@@ -2645,6 +2665,87 @@
     .wds-ticket-code {
       align-items: flex-start;
       margin-left: 36px;
+    }
+  }
+
+  /* ================= 游客预约页底部：进入后台管理 ================= */
+  .wds-booking-foot {
+    position: relative;
+    z-index: 2;
+    padding: 14px 16px 18px;
+    margin-top: auto;
+    background: rgba(255, 252, 245, 0.82);
+    border-top: 1px solid rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  /* 预约填写模式底部有吸底结算栏，留出安全距离避免遮挡 */
+  .wds-booking-foot.is-flow {
+    padding-bottom: 118px;
+  }
+
+  .wds-booking-foot-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .wds-booking-foot-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #7a6753;
+  }
+
+  .wds-booking-admin-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+    white-space: nowrap;
+    cursor: pointer;
+    background: linear-gradient(135deg, #b3261e, #8a1a14);
+    border: 1px solid rgba(255, 231, 176, 0.7);
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(138, 26, 20, 0.28);
+    transition: all 0.2s;
+  }
+
+  .wds-booking-admin-btn:hover {
+    background: linear-gradient(135deg, #c9302a, #9c1e17);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(138, 26, 20, 0.34);
+  }
+
+  .wds-booking-admin-btn:active {
+    transform: translateY(0);
+  }
+
+  @media (max-width: 560px) {
+    .wds-booking-foot-inner {
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+    }
+
+    .wds-booking-foot-text {
+      justify-content: center;
+    }
+
+    .wds-booking-admin-btn {
+      justify-content: center;
+      width: 100%;
     }
   }
 </style>

@@ -129,8 +129,13 @@
       </div>
     </main>
 
+    <!-- 底部：游客须知 + 进入后台管理（前台独立布局，不出现后台侧边栏） -->
     <footer class="wds-catalog-footer">
       <p>入园请携带本人有效身份证原件，按所购日期与时段检票入园；含金顶套餐请按所选时段入园，未核销可在订单管理申请退票。</p>
+      <button type="button" class="wds-catalog-admin-btn" @click="handleAdmin">
+        <SettingOutlined />
+        <span>进入后台管理</span>
+      </button>
     </footer>
 
     <!-- 费用说明弹窗 -->
@@ -203,6 +208,7 @@
 
 <script setup lang="ts">
   import { computed, ref, watch } from 'vue';
+  import { useRouter } from 'vue-router';
   import {
     ArrowRightOutlined,
     CarOutlined,
@@ -211,10 +217,19 @@
     FileTextOutlined,
     InfoCircleOutlined,
     SafetyCertificateOutlined,
+    SettingOutlined,
   } from '@ant-design/icons-vue';
+  import { goAdmin } from '../shared/frontNav';
   import type { TicketType } from '../ticketType/api';
 
   defineOptions({ name: 'WdsTicketCatalog' });
+
+  const router = useRouter();
+
+  /** 底部「进入后台管理」：已登录进后台票务首页，未登录进登录页 */
+  function handleAdmin() {
+    goAdmin(router);
+  }
 
   const props = withDefaults(
     defineProps<{
@@ -886,8 +901,12 @@
   }
 
   .wds-catalog-footer {
-    padding: 18px 20px 26px;
-    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 18px;
+    padding: 16px 20px 22px;
     background: rgba(241, 232, 216, 0.78);
     border-top: 1px solid rgba(255, 255, 255, 0.5);
     -webkit-backdrop-filter: blur(8px);
@@ -895,11 +914,41 @@
   }
 
   .wds-catalog-footer p {
-    max-width: 820px;
-    margin: 0 auto;
+    max-width: 760px;
+    margin: 0;
     font-size: 12px;
     line-height: 1.7;
     color: #7f6c55;
+  }
+
+  /* 底部“进入后台管理”按钮：与顶部入口同色系，明显但不抢“立即预订”主按钮 */
+  .wds-catalog-admin-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+    white-space: nowrap;
+    cursor: pointer;
+    background: linear-gradient(135deg, #b3261e, #8a1a14);
+    border: 1px solid rgba(255, 231, 176, 0.7);
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(138, 26, 20, 0.26);
+    transition: all 0.2s;
+  }
+
+  .wds-catalog-admin-btn:hover {
+    background: linear-gradient(135deg, #c9302a, #9c1e17);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(138, 26, 20, 0.32);
+  }
+
+  .wds-catalog-admin-btn:active {
+    transform: translateY(0);
   }
 
   /* ---------- 费用说明弹窗 ---------- */

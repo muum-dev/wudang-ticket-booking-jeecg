@@ -52,3 +52,6 @@ wds-local/
 .workbuddy/
 wds_delivery.zip
 *.miora
+
+# ---------- 课程设计报告与部署/验证临时产物 ----------
+docs/

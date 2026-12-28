@@ -10,11 +10,17 @@
             <small>实名制分时预约 · 官方购票平台</small>
           </span>
         </router-link>
-        <nav class="wds-topnav">
-          <router-link to="/wds/booking">门票预约</router-link>
-          <router-link to="/wds/verify" class="is-active">核销工作台</router-link>
-          <router-link to="/login">后台管理</router-link>
-        </nav>
+        <!-- 核销工作台顶部入口：返回预约前台 / 进入后台管理（独立前台布局，不出现后台侧边栏） -->
+        <div class="wds-topnav">
+          <router-link to="/wds/booking" class="wds-topbtn is-ghost">
+            <ArrowLeftOutlined />
+            <span>返回预约前台</span>
+          </router-link>
+          <button type="button" class="wds-topbtn is-gold" @click="handleAdmin">
+            <SettingOutlined />
+            <span>进入后台管理</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -197,8 +203,10 @@
 
 <script setup lang="ts">
   import { computed, nextTick, onMounted, ref } from 'vue';
+  import { useRouter } from 'vue-router';
   import { message } from 'ant-design-vue';
   import {
+    ArrowLeftOutlined,
     CheckCircleFilled,
     ClockCircleOutlined,
     CloseCircleFilled,
@@ -208,14 +216,23 @@
     QrcodeOutlined,
     ReloadOutlined,
     SafetyCertificateOutlined,
+    SettingOutlined,
     UserOutlined,
   } from '@ant-design/icons-vue';
   import { verifyTicket, type VerifyRecord } from './api';
   import { VERIFY_CHANNEL_OPTIONS, VERIFY_TIPS } from './data';
   import { CHANNEL_MAP, formatSlotTime, maskIdCard } from '../shared/format';
+  import { goAdmin } from '../shared/frontNav';
   import { getErrorMessage } from '../shared/request';
 
   defineOptions({ name: 'WdsVerify' });
+
+  const router = useRouter();
+
+  /** 顶部「进入后台管理」：已登录进后台票务首页，未登录进登录页 */
+  function handleAdmin() {
+    goAdmin(router);
+  }
 
   const inputRef = ref<any>();
   const verifyCode = ref('');
@@ -342,9 +359,10 @@
   .wds-topbar-inner {
     box-sizing: border-box;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 8px 16px;
     max-width: 1100px;
     min-height: 64px;
     padding: 10px 20px;
@@ -398,27 +416,51 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
 
-  .wds-topnav a {
-    padding: 7px 14px;
+  /* 顶部入口按钮：返回预约前台（描边）/ 进入后台管理（金色主按钮） */
+  .wds-topbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 15px;
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.78);
-    text-decoration: none;
-    border-radius: 8px;
-    transition: all 0.2s;
-  }
-
-  .wds-topnav a:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.1);
-  }
-
-  .wds-topnav a.is-active {
     font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    border-radius: 9px;
+    transition: all 0.2s;
+    text-decoration: none;
+    border: 1px solid rgba(255, 231, 176, 0.55);
+  }
+
+  .wds-topbtn.is-ghost {
+    color: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .wds-topbtn.is-ghost:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .wds-topbtn.is-gold {
     color: #0b3d2c;
-    background: #ffe7b0;
+    background: linear-gradient(135deg, #ffe7b0, #e5b95a);
+    border-color: rgba(255, 231, 176, 0.9);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+
+  .wds-topbtn.is-gold:hover {
+    color: #06261b;
+    background: linear-gradient(135deg, #fff2cc, #f0c96a);
+    transform: translateY(-1px);
+  }
+
+  .wds-topbtn:active {
+    transform: translateY(0);
   }
 
   .wds-verify-shell {
@@ -993,6 +1035,11 @@
 
     .wds-topnav a {
       padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .wds-topbtn {
+      padding: 7px 12px;
       font-size: 12px;
     }
 

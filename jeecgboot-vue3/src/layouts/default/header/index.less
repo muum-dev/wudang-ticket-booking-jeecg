@@ -198,3 +198,46 @@
     }
   }
 }
+
+// 武当山票务：后台顶栏「返回游客预约前台」入口按钮（点击跳转 /wds/booking，走独立前台路由）
+.wds-front-entry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 13px;
+  margin-right: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+  cursor: pointer;
+  background: linear-gradient(135deg, #b3261e, #7c1f1a);
+  border: 1px solid rgba(255, 231, 176, 0.75);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(124, 31, 26, 0.25);
+  transition: all 0.2s;
+
+  &:hover {
+    background: linear-gradient(135deg, #c9302a, #8a1a14);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .wds-front-entry-btn {
+    height: 28px;
+    padding: 0 10px;
+    margin-right: 6px;
+    font-size: 12px;
+
+    .wds-front-entry-text {
+      display: none;
+    }
+  }
+}
