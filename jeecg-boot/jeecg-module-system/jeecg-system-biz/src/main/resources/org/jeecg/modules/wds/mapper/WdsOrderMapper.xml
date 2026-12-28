@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.wds.mapper.WdsOrderMapper">
+
+    <resultMap id="BaseResultMap" type="org.jeecg.modules.wds.entity.WdsOrder">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="contact_name" property="contactName"/>
+        <result column="contact_phone" property="contactPhone"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="pay_amount" property="payAmount"/>
+        <result column="order_status" property="orderStatus"/>
+        <result column="pay_time" property="payTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <!--
+      B5 主子表嵌套：
+      先按条件分页查询订单主表；collection 再通过子查询
+      org.jeecg.modules.wds.mapper.WdsOrderItemMapper.selectItemsByOrderId
+      带出每个订单的票明细列表（子查询内部 LEFT JOIN wds_ticket_type 取 type_name）。
+      使用嵌套 select 而不是 JOIN 分页，避免一对多 JOIN 导致分页条数错乱。
+    -->
+    <resultMap id="OrderVOResultMap" type="org.jeecg.modules.wds.vo.WdsOrderVO" extends="BaseResultMap">
+        <collection property="orderItems"
+                    ofType="org.jeecg.modules.wds.vo.WdsOrderItemVO"
+                    column="{orderId=id}"
+                    select="org.jeecg.modules.wds.mapper.WdsOrderItemMapper.selectItemsByOrderId"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, order_no, contact_name, contact_phone, total_amount, pay_amount, order_status, pay_time,
+        create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <sql id="OrderVoColumns">
+        o.id, o.order_no, o.contact_name, o.contact_phone, o.total_amount, o.pay_amount,
+        o.order_status, o.pay_time, o.create_by, o.create_time, o.update_by, o.update_time, o.del_flag
+    </sql>
+
+    <select id="selectOrderPage" resultMap="OrderVOResultMap">
+        SELECT
+        <include refid="OrderVoColumns"/>
+        FROM wds_order o
+        <where>
+            o.del_flag = 0
+            <if test="query != null">
+                <if test="query.orderNo != null and query.orderNo != ''">
+                    AND o.order_no LIKE CONCAT('%', #{query.orderNo}, '%')
+                </if>
+                <if test="query.contactName != null and query.contactName != ''">
+                    AND o.contact_name LIKE CONCAT('%', #{query.contactName}, '%')
+                </if>
+                <if test="query.contactPhone != null and query.contactPhone != ''">
+                    AND o.contact_phone LIKE CONCAT('%', #{query.contactPhone}, '%')
+                </if>
+                <if test="query.orderStatus != null and query.orderStatus != ''">
+                    AND o.order_status = #{query.orderStatus}
+                </if>
+                <if test="query.beginTime != null">
+                    AND o.create_time &gt;= #{query.beginTime}
+                </if>
+                <if test="query.endTime != null">
+                    AND o.create_time &lt;= #{query.endTime}
+                </if>
+            </if>
+        </where>
+        ORDER BY o.create_time DESC, o.id DESC
+    </select>
+
+    <select id="selectOrderDetail" resultMap="OrderVOResultMap">
+        SELECT
+        <include refid="OrderVoColumns"/>
+        FROM wds_order o
+        WHERE o.id = #{id}
+          AND o.del_flag = 0
+    </select>
+
+    <select id="selectByIdForUpdate" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM wds_order
+        WHERE id = #{id}
+          AND del_flag = 0
+        FOR UPDATE
+    </select>
+
+    <!-- B2 支付：状态 CAS，仅待支付订单可置为已支付 -->
+    <update id="markPaid">
+        UPDATE wds_order
+        SET order_status = '1',
+            pay_time = #{payTime},
+            pay_amount = total_amount,
+            update_by = #{operator},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND order_status = '0'
+          AND del_flag = 0
+    </update>
+
+    <update id="markCancelled">
+        UPDATE wds_order
+        SET order_status = '4',
+            update_by = #{operator},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND order_status = '0'
+          AND del_flag = 0
+    </update>
+
+    <!-- B3 全部明细核销完成：已支付 -> 已核销 -->
+    <update id="markVerified">
+        UPDATE wds_order
+        SET order_status = '2',
+            update_by = #{operator},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND order_status = '1'
+          AND del_flag = 0
+    </update>
+
+    <!-- B4 退票：已支付 -> 已退票 -->
+    <update id="markRefunded">
+        UPDATE wds_order
+        SET order_status = '3',
+            update_by = #{operator},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND order_status = '1'
+          AND del_flag = 0
+    </update>
+
+</mapper>

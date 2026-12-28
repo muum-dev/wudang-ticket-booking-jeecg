@@ -1,0 +1,54 @@
+# ============================================================
+# 武当山票务系统 - 根目录 .gitignore
+# 原则：依赖、构建产物、本地运行环境、验证产物、工具缓存、敏感配置一律不提交
+# ============================================================
+
+# ---------- 依赖与构建产物 ----------
+node_modules/
+dist/
+build/
+target/
+*.jar
+*.war
+*.class
+*.log
+
+# 例外：jeecgboot-vue3/build 是 Vite 配置源码（vite.config.ts 直接 import），必须保留
+!jeecgboot-vue3/build/
+!jeecgboot-vue3/build/**
+# 例外：jeecg 内置 pdf.js 预览器的 build 目录为静态资源源码，必须保留
+!jeecg-boot/jeecg-module-system/jeecg-system-biz/src/main/resources/static/generic/build/
+!jeecg-boot/jeecg-module-system/jeecg-system-biz/src/main/resources/static/generic/build/**
+
+# ---------- IDE / 编辑器 / 系统文件 ----------
+.idea/
+.vscode/
+*.iml
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+.DS_Store
+Thumbs.db
+
+# ---------- 敏感配置与环境变量 ----------
+# 本地私密覆盖文件（真实数据库密码、Redis 密码、密钥请放这里，不要提交）
+.env.local
+.env.*.local
+.env.development.local
+.env.production.local
+application-local.yml
+application-local.yaml
+*.pem
+*.key
+*.p12
+*.keystore
+
+# ---------- 本机运行环境 / 缓存 / 验证产物 / 交付包 ----------
+.cache/
+.verify/
+wds-local/
+.workbuddy/
+wds_delivery.zip
+*.miora

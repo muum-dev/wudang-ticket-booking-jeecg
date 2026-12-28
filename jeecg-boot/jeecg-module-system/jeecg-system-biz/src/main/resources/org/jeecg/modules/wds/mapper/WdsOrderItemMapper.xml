@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.wds.mapper.WdsOrderItemMapper">
+
+    <resultMap id="BaseResultMap" type="org.jeecg.modules.wds.entity.WdsOrderItem">
+        <id column="id" property="id"/>
+        <result column="order_id" property="orderId"/>
+        <result column="slot_id" property="slotId"/>
+        <result column="ticket_type_id" property="ticketTypeId"/>
+        <result column="visitor_name" property="visitorName"/>
+        <result column="visitor_id_card" property="visitorIdCard"/>
+        <result column="verify_code" property="verifyCode"/>
+        <result column="item_status" property="itemStatus"/>
+        <result column="verify_time" property="verifyTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <resultMap id="ItemVOResultMap" type="org.jeecg.modules.wds.vo.WdsOrderItemVO" extends="BaseResultMap">
+        <result column="typeName" property="typeName"/>
+        <result column="typeCode" property="typeCode"/>
+        <result column="price" property="price"/>
+        <result column="stockMode" property="stockMode"/>
+        <result column="needRealname" property="needRealname"/>
+        <result column="scenicId" property="scenicId"/>
+        <result column="scenicName" property="scenicName"/>
+        <result column="bizDate" property="bizDate"/>
+        <result column="startTime" property="startTime"/>
+        <result column="endTime" property="endTime"/>
+        <result column="orderNo" property="orderNo"/>
+        <result column="contactName" property="contactName"/>
+        <result column="contactPhone" property="contactPhone"/>
+        <result column="orderStatus" property="orderStatus"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, order_id, slot_id, ticket_type_id, visitor_name, visitor_id_card, verify_code, item_status,
+        verify_time, create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <sql id="ItemVoColumns">
+        i.id, i.order_id, i.slot_id, i.ticket_type_id, i.visitor_name, i.visitor_id_card,
+        i.verify_code, i.item_status, i.verify_time, i.create_by, i.create_time,
+        i.update_by, i.update_time, i.del_flag,
+        tt.type_name AS typeName, tt.type_code AS typeCode, tt.price AS price,
+        tt.stock_mode AS stockMode, tt.need_realname AS needRealname,
+        tt.scenic_id AS scenicId, sc.scenic_name AS scenicName,
+        sl.biz_date AS bizDate, sl.start_time AS startTime, sl.end_time AS endTime,
+        o.order_no AS orderNo, o.contact_name AS contactName, o.contact_phone AS contactPhone,
+        o.order_status AS orderStatus
+    </sql>
+
+    <sql id="ItemVoJoins">
+        FROM wds_order_item i
+        LEFT JOIN wds_ticket_type tt ON tt.id = i.ticket_type_id
+        LEFT JOIN wds_scenic sc ON sc.id = tt.scenic_id
+        LEFT JOIN wds_ticket_slot sl ON sl.id = i.slot_id
+        LEFT JOIN wds_order o ON o.id = i.order_id
+    </sql>
+
+    <select id="selectItemPage" resultMap="ItemVOResultMap">
+        SELECT
+        <include refid="ItemVoColumns"/>
+        <include refid="ItemVoJoins"/>
+        <where>
+            i.del_flag = 0
+            AND o.del_flag = 0
+            <if test="query != null">
+                <if test="query.orderId != null and query.orderId != ''">
+                    AND i.order_id = #{query.orderId}
+                </if>
+                <if test="query.orderNo != null and query.orderNo != ''">
+                    AND o.order_no LIKE CONCAT('%', #{query.orderNo}, '%')
+                </if>
+                <if test="query.ticketTypeId != null and query.ticketTypeId != ''">
+                    AND i.ticket_type_id = #{query.ticketTypeId}
+                </if>
+                <if test="query.visitorName != null and query.visitorName != ''">
+                    AND i.visitor_name LIKE CONCAT('%', #{query.visitorName}, '%')
+                </if>
+                <if test="query.visitorIdCard != null and query.visitorIdCard != ''">
+                    AND i.visitor_id_card LIKE CONCAT('%', #{query.visitorIdCard}, '%')
+                </if>
+                <if test="query.itemStatus != null and query.itemStatus != ''">
+                    AND i.item_status = #{query.itemStatus}
+                </if>
+                <if test="query.verifyCode != null and query.verifyCode != ''">
+                    AND i.verify_code LIKE CONCAT('%', #{query.verifyCode}, '%')
+                </if>
+            </if>
+        </where>
+        ORDER BY i.create_time DESC, i.id DESC
+    </select>
+
+    <!-- B5 票明细详情：LEFT JOIN wds_ticket_type 带出 type_name -->
+    <select id="selectItemDetail" resultMap="ItemVOResultMap">
+        SELECT
+        <include refid="ItemVoColumns"/>
+        <include refid="ItemVoJoins"/>
+        WHERE i.id = #{id}
+          AND i.del_flag = 0
+    </select>
+
+    <!-- B5 按订单带出票明细列表，被 WdsOrderMapper.selectOrderPage / selectOrderDetail 的 collection 子查询调用 -->
+    <select id="selectItemsByOrderId" resultMap="ItemVOResultMap">
+        SELECT
+        <include refid="ItemVoColumns"/>
+        <include refid="ItemVoJoins"/>
+        WHERE i.order_id = #{orderId}
+          AND i.del_flag = 0
+        ORDER BY i.create_time ASC, i.id ASC
+    </select>
+
+    <select id="selectPlainByOrderId" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM wds_order_item
+        WHERE order_id = #{orderId}
+          AND del_flag = 0
+        ORDER BY create_time ASC, id ASC
+    </select>
+
+    <select id="selectByVerifyCode" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM wds_order_item
+        WHERE verify_code = #{verifyCode}
+          AND del_flag = 0
+        LIMIT 1
+    </select>
+
+    <!-- B3 核销：仅未核销票可更新，条件 UPDATE 天然防重复核销 -->
+    <update id="verifyItem">
+        UPDATE wds_order_item
+        SET item_status = '1',
+            verify_time = #{verifyTime},
+            update_by = #{operator},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND item_status = '0'
+          AND del_flag = 0
+    </update>
+
+    <!-- B4 退票：仅未核销票可更新为已退票 -->
+    <update id="refundItem">
+        UPDATE wds_order_item
+        SET item_status = '2',
+            update_by = #{operator},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND item_status = '0'
+          AND del_flag = 0
+    </update>
+
+    <select id="countUnverifiedByOrderId" resultType="int">
+        SELECT COUNT(1)
+        FROM wds_order_item
+        WHERE order_id = #{orderId}
+          AND item_status = '0'
+          AND del_flag = 0
+    </select>
+
+    <!-- 重复预约校验：同证件 + 同票种 + 同游玩日期（按批次 biz_date）下仍有效的购买 -->
+    <select id="countActivePurchase" resultType="int">
+        SELECT COUNT(1)
+        FROM wds_order_item i
+        INNER JOIN wds_order o ON o.id = i.order_id AND o.del_flag = 0
+        INNER JOIN wds_ticket_slot sl ON sl.id = i.slot_id AND sl.del_flag = 0
+        WHERE i.del_flag = 0
+          AND i.visitor_id_card = #{visitorIdCard}
+          AND i.ticket_type_id = #{ticketTypeId}
+          AND sl.biz_date = #{bizDate}
+          AND i.item_status IN ('0', '1')
+          AND o.order_status IN ('0', '1', '2')
+    </select>
+
+    <!-- 含金顶重复预约校验：同证件 + 同游玩日期下已存在任意含金顶套餐的有效购买 -->
+    <select id="countActiveJindingPurchase" resultType="int">
+        SELECT COUNT(1)
+        FROM wds_order_item i
+        INNER JOIN wds_order o ON o.id = i.order_id AND o.del_flag = 0
+        INNER JOIN wds_ticket_slot sl ON sl.id = i.slot_id AND sl.del_flag = 0
+        INNER JOIN wds_ticket_type tt ON tt.id = i.ticket_type_id AND tt.del_flag = 0
+        WHERE i.del_flag = 0
+          AND i.visitor_id_card = #{visitorIdCard}
+          AND sl.biz_date = #{bizDate}
+          AND tt.include_jinding = '1'
+          AND i.item_status IN ('0', '1')
+          AND o.order_status IN ('0', '1', '2')
+    </select>
+
+</mapper>

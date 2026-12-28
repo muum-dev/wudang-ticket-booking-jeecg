@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "src/views/wds/**/*.ts",
+    "src/views/wds/**/*.vue",
+    "types/**/*.d.ts",
+    "types/**/*.ts",
+    "src/**/*.d.ts"
+  ]
+}

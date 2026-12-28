@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.wds.mapper.WdsTicketSlotMapper">
+
+    <resultMap id="BaseResultMap" type="org.jeecg.modules.wds.entity.WdsTicketSlot">
+        <id column="id" property="id"/>
+        <result column="scenic_id" property="scenicId"/>
+        <result column="ticket_type_id" property="ticketTypeId"/>
+        <result column="biz_date" property="bizDate"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="capacity" property="capacity"/>
+        <result column="sold" property="sold"/>
+        <result column="locked" property="locked"/>
+        <result column="status" property="status"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <resultMap id="SlotVOResultMap" type="org.jeecg.modules.wds.vo.WdsTicketSlotVO" extends="BaseResultMap">
+        <result column="typeName" property="typeName"/>
+        <result column="typeCode" property="typeCode"/>
+        <result column="stockMode" property="stockMode"/>
+        <result column="scenicName" property="scenicName"/>
+        <result column="price" property="price"/>
+        <result column="remaining" property="remaining"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, scenic_id, ticket_type_id, biz_date, start_time, end_time, capacity, sold, locked, status,
+        create_by, create_time, update_by, update_time, del_flag
+    </sql>
+
+    <sql id="SlotVOColumns">
+        sl.id, sl.scenic_id, sl.ticket_type_id, sl.biz_date, sl.start_time, sl.end_time,
+        sl.capacity, sl.sold, sl.locked, sl.status, sl.create_by, sl.create_time,
+        sl.update_by, sl.update_time, sl.del_flag,
+        tt.type_name AS typeName, tt.type_code AS typeCode, tt.stock_mode AS stockMode, tt.price AS price,
+        sc.scenic_name AS scenicName,
+        (sl.capacity - sl.sold - sl.locked) AS remaining
+    </sql>
+
+    <!-- ==================== B1 下单锁定：条件 UPDATE 原子扣减 ==================== -->
+    <update id="lockStock">
+        UPDATE wds_ticket_slot
+        SET locked = locked + #{qty},
+            update_time = NOW()
+        WHERE id = #{slotId}
+          AND status = '1'
+          AND del_flag = 0
+          AND capacity - sold - locked >= #{qty}
+    </update>
+
+    <!-- ==================== B2 支付：锁定转售出 ==================== -->
+    <update id="confirmSale">
+        UPDATE wds_ticket_slot
+        SET locked = locked - #{qty},
+            sold = sold + #{qty},
+            update_time = NOW()
+        WHERE id = #{slotId}
+          AND del_flag = 0
+          AND locked >= #{qty}
+          AND capacity - sold >= #{qty}
+    </update>
+
+    <!-- 取消订单：释放锁定量 -->
+    <update id="releaseLock">
+        UPDATE wds_ticket_slot
+        SET locked = locked - #{qty},
+            update_time = NOW()
+        WHERE id = #{slotId}
+          AND del_flag = 0
+          AND locked >= #{qty}
+    </update>
+
+    <!-- ==================== B4 退票：回补库存 ==================== -->
+    <update id="restoreSold">
+        UPDATE wds_ticket_slot
+        SET sold = sold - #{qty},
+            update_time = NOW()
+        WHERE id = #{slotId}
+          AND del_flag = 0
+          AND sold >= #{qty}
+    </update>
+
+    <select id="selectSlotPage" resultMap="SlotVOResultMap">
+        SELECT
+        <include refid="SlotVOColumns"/>
+        FROM wds_ticket_slot sl
+        LEFT JOIN wds_ticket_type tt ON tt.id = sl.ticket_type_id
+        LEFT JOIN wds_scenic sc ON sc.id = sl.scenic_id
+        <where>
+            sl.del_flag = 0
+            <if test="query != null">
+                <if test="query.scenicId != null and query.scenicId != ''">
+                    AND sl.scenic_id = #{query.scenicId}
+                </if>
+                <if test="query.ticketTypeId != null and query.ticketTypeId != ''">
+                    AND sl.ticket_type_id = #{query.ticketTypeId}
+                </if>
+                <if test="query.status != null and query.status != ''">
+                    AND sl.status = #{query.status}
+                </if>
+                <if test="query.beginDate != null">
+                    AND sl.biz_date &gt;= #{query.beginDate}
+                </if>
+                <if test="query.endDate != null">
+                    AND sl.biz_date &lt;= #{query.endDate}
+                </if>
+                <if test="query.onlyAvailable != null and query.onlyAvailable">
+                    AND (sl.capacity - sl.sold - sl.locked) &gt; 0
+                </if>
+            </if>
+        </where>
+        ORDER BY sl.biz_date ASC, sl.start_time ASC, sl.scenic_id ASC, sl.ticket_type_id ASC
+    </select>
+
+    <select id="selectAvailableSlots" resultMap="SlotVOResultMap">
+        SELECT
+        <include refid="SlotVOColumns"/>
+        FROM wds_ticket_slot sl
+        LEFT JOIN wds_ticket_type tt ON tt.id = sl.ticket_type_id
+        LEFT JOIN wds_scenic sc ON sc.id = sl.scenic_id
+        WHERE sl.ticket_type_id = #{ticketTypeId}
+          AND sl.biz_date = #{bizDate}
+          AND sl.del_flag = 0
+        <if test="!includeAll">
+          AND sl.status = '1'
+          AND (sl.capacity - sl.sold - sl.locked) &gt; 0
+        </if>
+        ORDER BY sl.start_time ASC, sl.id ASC
+    </select>
+
+    <select id="selectSlotDetail" resultMap="SlotVOResultMap">
+        SELECT
+        <include refid="SlotVOColumns"/>
+        FROM wds_ticket_slot sl
+        LEFT JOIN wds_ticket_type tt ON tt.id = sl.ticket_type_id
+        LEFT JOIN wds_scenic sc ON sc.id = sl.scenic_id
+        WHERE sl.id = #{id}
+          AND sl.del_flag = 0
+    </select>
+
+    <!-- GLOBAL 票种的全天库存池：不限定 status，由 Service 区分「已关闭」与「未配置」 -->
+    <select id="selectGlobalPool" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM wds_ticket_slot
+        WHERE ticket_type_id = #{ticketTypeId}
+          AND biz_date = #{bizDate}
+          AND start_time = '00:00:00'
+          AND end_time = '23:59:59'
+          AND del_flag = 0
+        ORDER BY id ASC
+        LIMIT 1
+    </select>
+
+</mapper>

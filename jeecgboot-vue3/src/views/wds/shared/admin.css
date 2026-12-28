@@ -1,0 +1,364 @@
+/**
+ * 武当山票务 · 后台管理页统一视觉
+ * 文旅景区风格：青绿主色 + 暖金点缀；仅作用于 .wds-admin-page 内部，避免污染 JeecgBoot 其他页面。
+ * 用法：在各管理页 <script setup> 中 `import '../shared/admin.css';`，模板根节点使用 .wds-admin-page。
+ */
+
+.wds-admin-page {
+  --wds-adm-green: #0f5132;
+  --wds-adm-green-light: #18794e;
+  --wds-adm-gold: #c8942c;
+  --wds-adm-ink: #17251f;
+  --wds-adm-sub: rgba(23, 37, 31, 0.56);
+  --wds-adm-border: #e2ebe5;
+  min-height: 100%;
+  padding: 16px;
+  color: var(--wds-adm-ink);
+  background:
+    radial-gradient(circle at 4% 0%, rgba(24, 121, 78, 0.06), transparent 30%),
+    radial-gradient(circle at 96% 4%, rgba(200, 148, 44, 0.07), transparent 26%),
+    #f3f7f4;
+}
+
+/* ---------- 卡片容器 ---------- */
+
+.wds-admin-page .wds-card {
+  border: 1px solid rgba(15, 81, 50, 0.08);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(15, 61, 44, 0.06);
+}
+
+.wds-admin-page .wds-card + .wds-card {
+  margin-top: 14px;
+}
+
+/* ---------- 页头 ---------- */
+
+.wds-admin-page .wds-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 14px;
+}
+
+.wds-admin-page .wds-page-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--wds-adm-ink);
+}
+
+.wds-admin-page .wds-page-head h2::before {
+  display: inline-block;
+  width: 4px;
+  height: 18px;
+  content: '';
+  background: linear-gradient(180deg, #2f9e6e, var(--wds-adm-green));
+  border-radius: 2px;
+}
+
+.wds-admin-page .wds-page-head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--wds-adm-sub);
+}
+
+.wds-admin-page .wds-page-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wds-admin-page .wds-page-head-actions .ant-btn-primary {
+  background: linear-gradient(135deg, #1a7a50, var(--wds-adm-green));
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 6px 14px rgba(15, 81, 50, 0.2);
+}
+
+/* ---------- 筛选区（a-row + a-col 栅格，标签统一在上方，按钮列底部对齐） ---------- */
+
+.wds-admin-page .wds-filter-panel {
+  padding: 16px 16px 0;
+  margin-bottom: 16px;
+  background: #f7faf8;
+  border: 1px solid #e6efe9;
+  border-radius: 12px;
+}
+
+.wds-admin-page .wds-filter-panel .ant-form-item {
+  margin-bottom: 14px;
+}
+
+.wds-admin-page .wds-filter-panel .ant-form-item-label {
+  padding: 0 0 4px;
+  line-height: 20px;
+}
+
+.wds-admin-page .wds-filter-panel .ant-form-item-label > label {
+  height: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(23, 37, 31, 0.66);
+}
+
+.wds-admin-page .wds-filter-panel .ant-form-item-label > label::after {
+  display: none;
+}
+
+.wds-admin-page .wds-filter-panel .ant-input,
+.wds-admin-page .wds-filter-panel .ant-input-affix-wrapper,
+.wds-admin-page .wds-filter-panel .ant-select,
+.wds-admin-page .wds-filter-panel .ant-picker {
+  width: 100%;
+}
+
+.wds-admin-page .wds-filter-panel .ant-input-affix-wrapper,
+.wds-admin-page .wds-filter-panel .ant-select-selector,
+.wds-admin-page .wds-filter-panel .ant-picker {
+  border-radius: 8px;
+}
+
+.wds-admin-page .wds-filter-actions-col {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-bottom: 14px;
+}
+
+.wds-admin-page .wds-filter-actions-col .ant-btn {
+  border-radius: 8px;
+}
+
+.wds-admin-page .wds-filter-actions-col .ant-btn-primary {
+  background: linear-gradient(135deg, #1a7a50, var(--wds-adm-green));
+  border: none;
+}
+
+.wds-admin-page .wds-filter-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--wds-adm-sub);
+  border-bottom: 1px dashed #e3ece6;
+}
+
+/* ---------- 表格 ---------- */
+
+.wds-admin-page .ant-table-wrapper {
+  font-size: 13px;
+}
+
+.wds-admin-page .ant-table {
+  background: #fff;
+  border-radius: 10px;
+}
+
+.wds-admin-page .ant-table-thead > tr > th {
+  font-weight: 600;
+  color: #1d3a2c !important;
+  background: #f4f9f6 !important;
+  border-bottom: 1px solid #dfece4 !important;
+}
+
+.wds-admin-page .ant-table-thead > tr > th::before {
+  display: none !important;
+}
+
+.wds-admin-page .ant-table-tbody > tr > td {
+  border-bottom-color: #eef3f0;
+}
+
+.wds-admin-page .ant-table-tbody > tr:hover > td {
+  background: #f6fbf8 !important;
+}
+
+.wds-admin-page .ant-table-pagination.ant-pagination {
+  margin: 16px 4px 4px;
+}
+
+.wds-admin-page .ant-table-summary {
+  font-weight: 600;
+}
+
+/* ---------- 单元格元素 ---------- */
+
+.wds-admin-page .wds-mono {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.2px;
+}
+
+.wds-admin-page .wds-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  cursor: default;
+}
+
+.wds-admin-page .wds-unit {
+  margin-left: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--wds-adm-sub);
+}
+
+.wds-admin-page .wds-num.is-ok {
+  color: #18794e;
+}
+
+.wds-admin-page .wds-num.is-warn {
+  color: #d46b08;
+}
+
+.wds-admin-page .wds-num.is-danger {
+  color: #cf1322;
+}
+
+.wds-admin-page .wds-num.is-muted {
+  color: rgba(23, 37, 31, 0.4);
+}
+
+.wds-admin-page .wds-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #b45309;
+}
+
+.wds-admin-page .wds-amount.is-pay {
+  color: var(--wds-adm-green);
+}
+
+.wds-admin-page .wds-muted {
+  color: rgba(23, 37, 31, 0.4);
+}
+
+.wds-admin-page .wds-price {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #b45309;
+}
+
+.wds-admin-page .wds-count-pill {
+  display: inline-block;
+  min-width: 40px;
+  padding: 1px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--wds-adm-green);
+  text-align: center;
+  background: #e9f5ee;
+  border-radius: 999px;
+}
+
+.wds-admin-page .wds-verified-at {
+  font-size: 12.5px;
+  color: rgba(23, 37, 31, 0.72);
+}
+
+/* 库存余量：数字 + 进度条 */
+.wds-admin-page .wds-remain-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.wds-admin-page .wds-bar {
+  display: block;
+  width: 76px;
+  height: 6px;
+  overflow: hidden;
+  background: #e9efeb;
+  border-radius: 999px;
+}
+
+.wds-admin-page .wds-bar > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #3ec584, #18794e);
+  border-radius: inherit;
+  transition: width 0.24s ease;
+}
+
+.wds-admin-page .wds-bar.is-tight > i {
+  background: linear-gradient(90deg, #ffc069, #fa8c16);
+}
+
+.wds-admin-page .wds-bar.is-empty > i {
+  background: #bfbfbf;
+}
+
+.wds-admin-page .wds-bar.is-off > i {
+  background: #d9d9d9;
+}
+
+/* 操作列 */
+.wds-admin-page .wds-row-actions {
+  white-space: nowrap;
+}
+
+.wds-admin-page .wds-row-actions .ant-btn-link {
+  padding: 0 4px;
+  height: auto;
+  line-height: 1.5;
+}
+
+/* ---------- 展开票明细 ---------- */
+
+.wds-admin-page .wds-expanded {
+  padding: 10px 12px 12px;
+  background: #f7fbf9;
+  border: 1px solid #e3f0e8;
+  border-radius: 10px;
+}
+
+.wds-admin-page .wds-expanded-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #1f1f1f;
+}
+
+.wds-admin-page .wds-expanded-sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--wds-adm-sub);
+}
+
+.wds-admin-page .wds-expanded .ant-table {
+  background: transparent;
+}
+
+.wds-admin-page .wds-expanded .ant-table-thead > tr > th {
+  background: #eef6f1 !important;
+}
+
+/* 空态 */
+.wds-admin-page .ant-empty {
+  margin: 22px 0;
+}
+
+/* 响应式：窄屏让筛选按钮列通栏并右对齐 */
+@media (max-width: 768px) {
+  .wds-admin-page {
+    padding: 10px;
+  }
+
+  .wds-admin-page .wds-filter-actions-col {
+    padding-bottom: 14px;
+  }
+}

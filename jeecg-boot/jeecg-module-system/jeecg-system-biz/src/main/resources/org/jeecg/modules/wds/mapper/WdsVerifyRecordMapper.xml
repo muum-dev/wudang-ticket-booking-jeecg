@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.wds.mapper.WdsVerifyRecordMapper">
+
+    <resultMap id="BaseResultMap" type="org.jeecg.modules.wds.entity.WdsVerifyRecord">
+        <id column="id" property="id"/>
+        <result column="order_item_id" property="orderItemId"/>
+        <result column="verify_by" property="verifyBy"/>
+        <result column="verify_time" property="verifyTime"/>
+        <result column="verify_channel" property="verifyChannel"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <resultMap id="RecordVOResultMap" type="org.jeecg.modules.wds.vo.WdsVerifyRecordVO" extends="BaseResultMap">
+        <result column="verifyCode" property="verifyCode"/>
+        <result column="visitorName" property="visitorName"/>
+        <result column="visitorIdCard" property="visitorIdCard"/>
+        <result column="orderId" property="orderId"/>
+        <result column="orderNo" property="orderNo"/>
+        <result column="typeName" property="typeName"/>
+        <result column="scenicName" property="scenicName"/>
+        <result column="bizDate" property="bizDate"/>
+        <result column="startTime" property="startTime"/>
+        <result column="endTime" property="endTime"/>
+        <result column="itemStatus" property="itemStatus"/>
+        <result column="orderStatus" property="orderStatus"/>
+    </resultMap>
+
+    <sql id="RecordVoColumns">
+        vr.id, vr.order_item_id, vr.verify_by, vr.verify_time, vr.verify_channel,
+        vr.create_by, vr.create_time,
+        i.verify_code AS verifyCode, i.visitor_name AS visitorName, i.visitor_id_card AS visitorIdCard,
+        i.order_id AS orderId, i.item_status AS itemStatus,
+        o.order_no AS orderNo, o.order_status AS orderStatus,
+        tt.type_name AS typeName, sc.scenic_name AS scenicName,
+        sl.biz_date AS bizDate, sl.start_time AS startTime, sl.end_time AS endTime
+    </sql>
+
+    <sql id="RecordVoJoins">
+        FROM wds_verify_record vr
+        INNER JOIN wds_order_item i ON i.id = vr.order_item_id
+        INNER JOIN wds_order o ON o.id = i.order_id
+        LEFT JOIN wds_ticket_type tt ON tt.id = i.ticket_type_id
+        LEFT JOIN wds_scenic sc ON sc.id = tt.scenic_id
+        LEFT JOIN wds_ticket_slot sl ON sl.id = i.slot_id
+    </sql>
+
+    <select id="selectRecordPage" resultMap="RecordVOResultMap">
+        SELECT
+        <include refid="RecordVoColumns"/>
+        <include refid="RecordVoJoins"/>
+        <where>
+            o.del_flag = 0
+            <if test="query != null">
+                <if test="query.orderNo != null and query.orderNo != ''">
+                    AND o.order_no LIKE CONCAT('%', #{query.orderNo}, '%')
+                </if>
+                <if test="query.verifyCode != null and query.verifyCode != ''">
+                    AND i.verify_code LIKE CONCAT('%', #{query.verifyCode}, '%')
+                </if>
+                <if test="query.visitorName != null and query.visitorName != ''">
+                    AND i.visitor_name LIKE CONCAT('%', #{query.visitorName}, '%')
+                </if>
+                <if test="query.verifyBy != null and query.verifyBy != ''">
+                    AND vr.verify_by LIKE CONCAT('%', #{query.verifyBy}, '%')
+                </if>
+                <if test="query.verifyChannel != null and query.verifyChannel != ''">
+                    AND vr.verify_channel = #{query.verifyChannel}
+                </if>
+                <if test="query.beginTime != null">
+                    AND vr.verify_time &gt;= #{query.beginTime}
+                </if>
+                <if test="query.endTime != null">
+                    AND vr.verify_time &lt;= #{query.endTime}
+                </if>
+            </if>
+        </where>
+        ORDER BY vr.verify_time DESC, vr.id DESC
+    </select>
+
+    <select id="selectRecordDetail" resultMap="RecordVOResultMap">
+        SELECT
+        <include refid="RecordVoColumns"/>
+        <include refid="RecordVoJoins"/>
+        WHERE vr.id = #{id}
+    </select>
+
+</mapper>

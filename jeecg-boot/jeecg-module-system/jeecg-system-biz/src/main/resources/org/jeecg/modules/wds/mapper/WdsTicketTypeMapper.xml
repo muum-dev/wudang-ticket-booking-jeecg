@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.wds.mapper.WdsTicketTypeMapper">
+
+    <resultMap id="BaseResultMap" type="org.jeecg.modules.wds.entity.WdsTicketType">
+        <id column="id" property="id"/>
+        <result column="scenic_id" property="scenicId"/>
+        <result column="type_name" property="typeName"/>
+        <result column="type_code" property="typeCode"/>
+        <result column="price" property="price"/>
+        <result column="need_realname" property="needRealname"/>
+        <result column="stock_mode" property="stockMode"/>
+        <result column="category_name" property="categoryName"/>
+        <result column="ticket_desc" property="ticketDesc"/>
+        <result column="advance_days" property="advanceDays"/>
+        <result column="include_jinding" property="includeJinding"/>
+        <result column="fee_desc" property="feeDesc"/>
+        <result column="status" property="status"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <resultMap id="TypeVOResultMap" type="org.jeecg.modules.wds.vo.WdsTicketTypeVO" extends="BaseResultMap">
+        <result column="scenic_name" property="scenicName"/>
+    </resultMap>
+
+    <sql id="TypeVOColumns">
+        tt.id, tt.scenic_id, tt.type_name, tt.type_code, tt.price, tt.need_realname, tt.stock_mode,
+        tt.category_name, tt.ticket_desc, tt.advance_days, tt.include_jinding, tt.fee_desc,
+        tt.status, tt.create_by, tt.create_time, tt.update_by, tt.update_time, tt.del_flag,
+        sc.scenic_name
+    </sql>
+
+    <select id="selectTypePage" resultMap="TypeVOResultMap">
+        SELECT
+        <include refid="TypeVOColumns"/>
+        FROM wds_ticket_type tt
+        LEFT JOIN wds_scenic sc ON sc.id = tt.scenic_id AND sc.del_flag = 0
+        <where>
+            tt.del_flag = 0
+            <if test="query != null">
+                <if test="query.scenicId != null and query.scenicId != ''">
+                    AND tt.scenic_id = #{query.scenicId}
+                </if>
+                <if test="query.typeName != null and query.typeName != ''">
+                    AND tt.type_name LIKE CONCAT('%', #{query.typeName}, '%')
+                </if>
+                <if test="query.typeCode != null and query.typeCode != ''">
+                    AND tt.type_code LIKE CONCAT('%', #{query.typeCode}, '%')
+                </if>
+                <if test="query.stockMode != null and query.stockMode != ''">
+                    AND tt.stock_mode = #{query.stockMode}
+                </if>
+                <if test="query.categoryName != null and query.categoryName != ''">
+                    AND tt.category_name LIKE CONCAT('%', #{query.categoryName}, '%')
+                </if>
+                <if test="query.includeJinding != null and query.includeJinding != ''">
+                    AND tt.include_jinding = #{query.includeJinding}
+                </if>
+                <if test="query.status != null and query.status != ''">
+                    AND tt.status = #{query.status}
+                </if>
+            </if>
+        </where>
+        ORDER BY FIELD(tt.category_name,
+                       '成人票(提前订)', '成人票(含金顶)', '成人票(不含金顶)',
+                       '老人学生(含金顶)', '老人学生(不含金顶)',
+                       '优待人群(含金顶)', '优待人群(不含金顶)',
+                       '西北优惠', '索道票', '二次进山') ASC,
+                 tt.price ASC, tt.id ASC
+    </select>
+
+    <!--
+      启用套餐查询（游客端套餐列表）：
+        · 按票种分类 category_name 分组展示，返回全部可售套餐；
+        · scenicId 可选：传入时仅返回该景区绑定套餐，不传返回全部启用套餐；
+        · 不再把某个景点的票种混排到其他景点。
+    -->
+    <select id="selectEnabledTypes" resultMap="TypeVOResultMap">
+        SELECT
+        <include refid="TypeVOColumns"/>
+        FROM wds_ticket_type tt
+        INNER JOIN wds_scenic sc ON sc.id = tt.scenic_id AND sc.del_flag = 0 AND sc.status = '1'
+        WHERE tt.del_flag = 0
+          AND tt.status = '1'
+        <if test="scenicId != null and scenicId != ''">
+            AND tt.scenic_id = #{scenicId}
+        </if>
+        ORDER BY FIELD(tt.category_name,
+                       '成人票(提前订)', '成人票(含金顶)', '成人票(不含金顶)',
+                       '老人学生(含金顶)', '老人学生(不含金顶)',
+                       '优待人群(含金顶)', '优待人群(不含金顶)',
+                       '西北优惠', '索道票', '二次进山') ASC,
+                 tt.advance_days DESC, tt.price ASC, tt.id ASC
+    </select>
+
+    <select id="selectTypeDetail" resultMap="TypeVOResultMap">
+        SELECT
+        <include refid="TypeVOColumns"/>
+        FROM wds_ticket_type tt
+        LEFT JOIN wds_scenic sc ON sc.id = tt.scenic_id AND sc.del_flag = 0
+        WHERE tt.id = #{id}
+          AND tt.del_flag = 0
+    </select>
+
+</mapper>
